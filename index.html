@@ -1,0 +1,1924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Character Collection Game - CYBER EDITION</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* CSS Variables for a Cyber/Gamer look */
+        :root {
+            --primary-color: #00e0ff; /* Neon Cyan */
+            --secondary-color: #00ff73; /* Neon Green */
+            --accent-color: #ff33cc; /* Neon Pink/Magenta for NEW/XP/Selection */
+            --bg-dark-deep: #121212; /* Deep background */
+            --bg-dark-card: #1e1e1e; /* Card background */
+            --text-light: #f0f0f0;
+            --text-muted: #888;
+            --border-radius-large: 10px;
+            --border-radius-small: 5px;
+            --shadow-glow: 0 0 15px rgba(0, 224, 255, 0.4); /* Cyan glow */
+            --transition-speed: 0.3s;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif; 
+            background-color: var(--bg-dark-deep);
+            color: var(--text-light);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* --- Header and Utility Bar --- */
+        header {
+            background-color: #1a1a1a;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2em;
+            letter-spacing: 2px;
+            color: var(--primary-color);
+            text-shadow: 0 0 8px rgba(0, 224, 255, 0.6);
+        }
+
+        .save-load-reset button {
+            padding: 10px 18px;
+            margin-left: 10px;
+            cursor: pointer;
+            background-color: var(--secondary-color);
+            color: var(--bg-dark-deep);
+            border: none;
+            border-radius: var(--border-radius-small);
+            font-weight: 700;
+            text-transform: uppercase;
+            transition: background-color var(--transition-speed), box-shadow 0.1s;
+            box-shadow: 0 0 5px rgba(0, 255, 115, 0.6);
+        }
+        .save-load-reset button:hover { 
+            background-color: #00cc60; 
+            box-shadow: 0 0 15px rgba(0, 255, 115, 0.8);
+        }
+
+        /* --- XP Section (Card) --- */
+        .xp-section {
+            background-color: var(--bg-dark-card);
+            padding: 30px;
+            border-radius: var(--border-radius-large);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5), 0 0 5px rgba(0, 224, 255, 0.2);
+            margin-bottom: 30px;
+            border: 1px solid #333;
+        }
+
+        .progress-info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .level-info {
+            font-size: 2em;
+            font-weight: 800;
+            color: var(--primary-color);
+            text-shadow: 0 0 5px rgba(0, 224, 255, 0.5);
+            display: flex;
+            gap: 10px;
+        }
+        .level-info .level { font-size: 1.2em; }
+        .level-info .xp-data { font-size: 0.7em; color: var(--text-light); font-weight: 500;}
+
+
+        /* Progress Bar */
+        .progress-container {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 30px;
+            background-color: #2a2a2a;
+            border-radius: 15px;
+            overflow: hidden; 
+            position: relative;
+            border: 1px solid var(--primary-color);
+        }
+
+        .xp-fill {
+            height: 100%;
+            width: var(--progress-width, 0%);
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            border-radius: inherit;
+            transition: width 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94); 
+            position: relative;
+            z-index: 5;
+            box-shadow: 0 0 10px rgba(0, 224, 255, 0.5);
+        }
+
+        .xp-percentage {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-weight: 700;
+            color: var(--bg-dark-deep);
+            text-shadow: 1px 1px 0 var(--text-light);
+            z-index: 10;
+            font-size: 1.2em;
+        }
+
+        .xp-icon {
+            position: absolute;
+            top: 50%;
+            transform: translate(-50%, -50%); 
+            left: var(--icon-position, 0%);
+            color: var(--bg-dark-deep);
+            background-color: var(--accent-color);
+            width: 40px;
+            height: 40px;
+            line-height: 40px;
+            text-align: center;
+            border-radius: 50%;
+            border: 4px solid var(--bg-dark-card);
+            box-shadow: 0 0 10px rgba(255, 51, 204, 0.8);
+            transition: left 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94); 
+            font-size: 18px;
+            z-index: 15;
+        }
+
+        @keyframes pulse-xp {
+            0% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.3); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+        .xp-pulse {
+            animation: pulse-xp 0.5s ease;
+        }
+
+        /* Next Unlock Preview */
+        .next-unlock-preview {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background-color: #2a2a2a;
+            padding: 10px 20px;
+            border-radius: var(--border-radius-small);
+            font-size: 0.9em;
+            border-left: 5px solid var(--primary-color);
+        }
+
+        .next-unlock-preview .unlock-label {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        #nextUnlockContainer {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .next-unlock-preview img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 3px solid var(--accent-color);
+            object-fit: cover;
+            box-shadow: 0 0 5px rgba(255, 51, 204, 0.5);
+        }
+
+        /* XP Input */
+        .xp-input-area {
+            display: flex;
+            gap: 15px;
+        }
+
+        #xpInput {
+            padding: 12px;
+            flex-grow: 1;
+            border: 1px solid #444;
+            background-color: #2a2a2a;
+            color: var(--text-light);
+            border-radius: var(--border-radius-small);
+            font-size: 1em;
+        }
+
+        #addXpBtn {
+            padding: 12px 25px;
+            background-color: var(--accent-color);
+            color: var(--bg-dark-deep);
+            border: none;
+            border-radius: var(--border-radius-small);
+            cursor: pointer;
+            font-weight: 700;
+            text-transform: uppercase;
+            box-shadow: 0 0 10px rgba(255, 51, 204, 0.5);
+            transition: background-color var(--transition-speed), box-shadow 0.2s;
+        }
+        #addXpBtn:hover { 
+            background-color: #cc29a3;
+            box-shadow: 0 0 20px rgba(255, 51, 204, 0.8);
+        }
+
+        /* --- Tabs --- */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 0;
+            flex-wrap: wrap; 
+        }
+
+        .tab-button {
+            padding: 12px 20px;
+            border: 1px solid #333;
+            background-color: var(--bg-dark-card);
+            cursor: pointer;
+            border-radius: var(--border-radius-small);
+            transition: background-color var(--transition-speed), color var(--transition-speed);
+            font-weight: 500;
+            color: var(--text-light);
+            text-transform: uppercase;
+        }
+
+        .tab-button:hover:not(.active) {
+            background-color: #2a2a2a;
+            color: var(--primary-color);
+        }
+
+        .tab-button.active {
+            background-color: var(--primary-color);
+            color: var(--bg-dark-deep);
+            font-weight: 700;
+            box-shadow: 0 0 15px rgba(0, 224, 255, 0.6);
+        }
+
+        .tab-content {
+            background-color: var(--bg-dark-card);
+            padding: 30px;
+            border-radius: var(--border-radius-large);
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5), 0 0 5px rgba(0, 224, 255, 0.1);
+            min-height: 400px;
+            margin-top: 15px; 
+            border: 1px solid #333;
+        }
+
+        .tab-content h2 {
+            color: var(--secondary-color);
+            text-shadow: 0 0 5px rgba(0, 255, 115, 0.5);
+            border-bottom: 2px solid #333;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        /* --- Character List Management --- */
+        #characterListPanel {
+            border: 1px solid var(--primary-color);
+            box-shadow: var(--shadow-glow);
+        }
+
+        #characterListInput {
+            width: 100%;
+            min-height: 180px;
+            padding: 15px;
+            margin: 15px 0;
+            box-sizing: border-box;
+            border: 1px solid var(--primary-color);
+            background-color: #2a2a2a;
+            color: var(--text-light);
+            border-radius: var(--border-radius-small);
+            resize: vertical;
+            font-family: monospace;
+            font-size: 0.9em;
+        }
+
+        #updateCharacterListBtn {
+            background-color: var(--secondary-color);
+            color: var(--bg-dark-deep);
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--border-radius-small);
+            cursor: pointer;
+            font-weight: 700;
+            text-transform: uppercase;
+            box-shadow: 0 0 10px rgba(0, 255, 115, 0.5);
+            transition: background-color var(--transition-speed), box-shadow 0.2s;
+        }
+        #updateCharacterListBtn:hover {
+            background-color: #00cc60;
+            box-shadow: 0 0 20px rgba(0, 255, 115, 0.8);
+        }
+
+
+        /* --- Image Grid & Items --- */
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); 
+            gap: 15px;
+        }
+
+        .image-item {
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+            border-radius: var(--border-radius-small);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+            background-color: #2a2a2a;
+            border: 2px solid transparent;
+        }
+
+        .image-item:hover {
+            transform: translateY(-5px) scale(1.03);
+            box-shadow: 0 0 15px var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .image-item img {
+            width: 100%;
+            height: 140px; 
+            object-fit: cover;
+            display: block;
+        }
+
+        .image-item .new-tag {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background-color: var(--accent-color); 
+            color: var(--bg-dark-deep);
+            padding: 4px 8px;
+            font-size: 0.75em;
+            font-weight: bold;
+            border-radius: 4px;
+            z-index: 5;
+            box-shadow: 0 0 10px rgba(255, 51, 204, 0.8);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 51, 204, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 51, 204, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 51, 204, 0); }
+        }
+
+        /* Collection Grid Styles */
+        .collection-grid {
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        }
+
+        .collection-item {
+            text-align: center;
+            padding: 15px 10px;
+            border: 1px solid #333;
+        }
+
+        .collection-item .profile-img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 10px;
+            border: 4px solid var(--primary-color);
+            box-shadow: 0 0 10px rgba(0, 224, 255, 0.5);
+        }
+
+        .progress-text {
+            font-size: 0.9em;
+            font-weight: 700;
+            color: var(--secondary-color);
+            margin-top: 5px;
+            display: block;
+            text-shadow: 0 0 3px rgba(0, 255, 115, 0.8);
+        }
+        
+        /* ÚJ CSS: Lezárt karakterek a gyûjteményben */
+        .locked-item {
+            opacity: 0.8; /* Slightly less transparent */
+            cursor: pointer !important; /* Allow click */
+            border-color: #555 !important;
+        }
+        .locked-item:hover {
+            transform: translateY(-5px) scale(1.03) !important; /* Allow hover effect */
+            box-shadow: 0 0 15px var(--accent-color) !important; /* Change glow color to highlight locked but viewable */
+            border-color: var(--accent-color) !important;
+        }
+        .locked-item .profile-img {
+            filter: grayscale(100%);
+            border-color: #555 !important;
+        }
+
+
+        /* --- Modal/Lightbox --- */
+        .modal {
+            position: fixed;
+            z-index: 2000; 
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.95);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-y: auto;
+            padding: 20px;
+            box-sizing: border-box;
+            backdrop-filter: blur(8px);
+        }
+
+        .modal-content {
+            position: relative;
+            background-color: var(--bg-dark-card);
+            border-radius: var(--border-radius-large);
+            padding: 30px;
+            border: 2px solid var(--primary-color);
+            box-shadow: 0 0 30px rgba(0, 224, 255, 0.5);
+            max-width: 95%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .close-button {
+            position: absolute;
+            top: 15px;
+            right: 25px;
+            color: var(--primary-color);
+            font-size: 35px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 11;
+            transition: color 0.2s;
+            text-shadow: 0 0 5px var(--primary-color);
+        }
+        .close-button:hover { color: var(--accent-color); text-shadow: 0 0 8px var(--accent-color); }
+
+        .modal-view {
+            padding-top: 10px; 
+        }
+
+        .modal-view.hidden {
+            display: none;
+        }
+
+        .modal-gallery {
+            position: relative;
+            max-width: 900px;
+            margin: 0 auto 20px;
+        }
+
+        #modalImage {
+            max-width: 100%;
+            max-height: 65vh;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+            border-radius: var(--border-radius-small);
+            border: 2px solid var(--primary-color);
+            box-shadow: 0 0 20px rgba(0, 224, 255, 0.4);
+        }
+
+        .prev-btn, .next-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: rgba(0, 0, 0, 0.5);
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+            padding: 15px;
+            cursor: pointer;
+            font-size: 24px;
+            z-index: 5;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(0, 224, 255, 0.4);
+            transition: background-color 0.2s, box-shadow 0.2s;
+        }
+
+        .prev-btn:hover, .next-btn:hover { 
+            background-color: var(--primary-color);
+            color: var(--bg-dark-deep);
+            box-shadow: 0 0 20px rgba(0, 224, 255, 0.8);
+        }
+        .prev-btn { left: 10px; }
+        .next-btn { right: 10px; }
+
+        .modal-actions {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .modal-actions button {
+            padding: 10px 25px;
+            margin: 8px;
+            cursor: pointer;
+            border: none;
+            border-radius: var(--border-radius-small);
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--bg-dark-deep);
+            text-shadow: 1px 1px 0 rgba(0,0,0,0.5);
+            font-size: 1.1em;
+            transition: opacity 0.2s, background-color 0.2s, box-shadow 0.2s;
+        }
+
+        #modalToggleFavorite {
+            background-color: #ff33cc;
+            box-shadow: 0 0 10px rgba(255, 51, 204, 0.5);
+        }
+        #modalToggleFavorite:hover { background-color: #cc29a3; box-shadow: 0 0 20px rgba(255, 51, 204, 0.8); }
+
+        /* Favorite Active State (Green Glow) */
+        .favorite-active {
+            background-color: var(--secondary-color) !important;
+            color: var(--bg-dark-deep) !important;
+            box-shadow: 0 0 15px rgba(0, 255, 115, 0.8) !important;
+        }
+
+        /* --- Character Gallery Specifics --- */
+        .full-gallery-grid {
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            max-height: 60vh;
+            overflow-y: auto;
+            padding: 10px 5px;
+            border: 1px solid #333;
+            border-radius: var(--border-radius-small);
+        }
+
+        .gallery-progress {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+            font-weight: 500;
+        }
+        .gallery-progress span {
+            font-weight: 700;
+            color: var(--accent-color);
+            text-shadow: 0 0 5px rgba(255, 51, 204, 0.8);
+        }
+
+        .gallery-actions button {
+            padding: 10px 18px;
+            margin: 5px;
+            cursor: pointer;
+            border: none;
+            border-radius: var(--border-radius-small);
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--bg-dark-deep);
+            transition: background-color 0.2s, box-shadow 0.2s;
+        }
+        #startMultiDeleteBtn {
+            background-color: var(--primary-color);
+            box-shadow: 0 0 10px rgba(0, 224, 255, 0.5);
+        }
+        #startMultiDeleteBtn:hover {
+            background-color: #00b3cc;
+            box-shadow: 0 0 20px rgba(0, 224, 255, 0.8);
+        }
+        #confirmMultiDeleteBtn {
+            background-color: var(--accent-color);
+            box-shadow: 0 0 10px rgba(255, 51, 204, 0.5);
+        }
+        #confirmMultiDeleteBtn:hover {
+            background-color: #cc29a3;
+            box-shadow: 0 0 20px rgba(255, 51, 204, 0.8);
+        }
+        #cancelMultiDeleteBtn {
+            background-color: #444;
+            color: var(--text-light);
+        }
+        #cancelMultiDeleteBtn:hover {
+            background-color: #555;
+        }
+
+
+        /* Base style for gallery items */
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: var(--border-radius-small);
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+        .gallery-item img {
+            width: 100%;
+            height: 100px;
+            object-fit: cover;
+            display: block;
+            transition: filter 0.5s, opacity 0.5s;
+        }
+        .gallery-item:hover {
+            transform: translateY(-3px) scale(1.05);
+        }
+        .gallery-item:hover .lock-icon {
+            transform: scale(1.2);
+        }
+
+        /* 1. ACQUIRED (COLLECTED & NOT DELETED) */
+        .acquired-active {
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 5px rgba(0, 255, 115, 0.5);
+        }
+        .acquired-active img {
+            filter: none; 
+            opacity: 1;
+        }
+
+        /* 2. UNACQUIRED (NOT COLLECTED & NOT DELETED) */
+        .unacquired-active {
+            border-color: var(--primary-color);
+        }
+        .unacquired-active img {
+            filter: grayscale(100%) brightness(50%) blur(1px); /* Black and white, blurry */
+            opacity: 0.8;
+        }
+        .unacquired-active:hover {
+             border-color: var(--accent-color);
+        }
+
+        /* 3. DELETED (LOCKED) STATE (Cannot be acquired, cannot be clicked for full view) */
+        .deleted-item {
+            border-color: #333;
+            opacity: 0.5;
+            cursor: not-allowed !important;
+        }
+        .deleted-item img {
+            filter: grayscale(100%) brightness(30%); /* Very dark */
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .deleted-item:hover {
+            transform: none;
+            box-shadow: none;
+        }
+        /* Lakat Ikon a Deleted Item-en, hogy feloldható legyen */
+        .deleted-item .lock-icon {
+            display: flex; /* Visszaállításhoz látható */
+        }
+        /* Lakat Ikon az Unacquired Item-en, hogy lezárható legyen */
+        .unacquired-active .lock-icon {
+            display: flex; /* Törléshez látható */
+        }
+        /* Lakat ikon elrejtése acquired képen */
+        .acquired-active .lock-icon {
+            display: none;
+        }
+
+
+        /* --- Lock/Delete Icon --- */
+        .lock-icon {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 25px;
+            height: 25px;
+            background-color: rgba(0, 0, 0, 0.8);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 12px;
+            cursor: pointer;
+            z-index: 10;
+            transition: background-color 0.2s;
+            border: 1px solid var(--text-light);
+        }
+        
+        /* Styles for the LOCK icon (Deleted/Available to delete) */
+        .lock-icon .fa-lock { 
+            color: #ff004c; /* Piros, jelzi: ez le van zárva/törölve lesz */
+            text-shadow: 0 0 5px #ff004c;
+        }
+        /* Styles for the UNLOCK icon (Deleted, but available to undelete) */
+        .lock-icon .fa-lock-open { 
+            color: var(--secondary-color); /* Zöld, jelzi: ez most éppen elérhetõ */
+            text-shadow: 0 0 5px var(--secondary-color);
+        }
+
+        /* --- NEW: Selection Mode Styling --- */
+        /* Selection Mode only applies to UNACQUIRED and DELETED items */
+        .gallery-item.selected {
+            border: 4px solid var(--accent-color); /* Neon Pink selection border */
+            box-shadow: 0 0 15px rgba(255, 51, 204, 0.8);
+            transform: scale(1.05); /* slightly bigger to indicate selection */
+        }
+        .gallery-item.selected .lock-icon {
+             background-color: var(--accent-color);
+             border-color: var(--bg-dark-deep);
+        }
+        .gallery-item.selected .lock-icon .fa-lock,
+        .gallery-item.selected .lock-icon .fa-lock-open {
+            color: var(--bg-dark-deep); /* Dark text on neon pink background */
+        }
+
+        /* Utility Class */
+        .hidden {
+            display: none !important;
+        }
+        
+        /* Collection Controls Styling */
+        .collection-controls button i {
+            margin-right: 5px;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .header-content { flex-direction: column; align-items: flex-start; gap: 15px; }
+            .progress-info-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            .level-info { flex-direction: column; align-items: flex-start; }
+            .level-info .xp-data { font-size: 0.9em; margin-left: 0; }
+            .next-unlock-preview { width: 100%; justify-content: space-between; }
+            .xp-input-area { flex-direction: column; gap: 10px; }
+            
+            .tab-button { width: 100%; margin-bottom: 5px; }
+            
+            .modal-content { padding: 15px; }
+            .prev-btn, .next-btn { padding: 8px; font-size: 18px; }
+
+            .gallery-actions button {
+                 width: 100%;
+                 margin: 5px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-content">
+            <h1>COLLECTOR.SYS</h1>
+            <div class="save-load-reset">
+                <button id="saveDataBtn">SAVE</button>
+                <button id="loadDataBtn">LOAD</button>
+                <button id="resetDataBtn">RESET</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <section class="xp-section">
+            <div class="progress-info-row">
+                <div class="level-info">
+                    <span class="level" id="currentLevel">Level 1</span>
+                    <span class="xp-data">(<span id="currentXP">XP: 0</span> / <span id="xpToNextLevel">Next: 3</span>)</span>
+                </div>
+                <div class="next-unlock-preview" id="nextUnlockPreview">
+                    <span class="unlock-label">NEXT UNLOCK:</span>
+                    <div id="nextUnlockContainer">
+                        </div>
+                </div>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar">
+                    <div class="xp-fill"></div>
+                </div>
+                <span class="xp-percentage" id="xpPercentage">0%</span>
+                <i class="xp-icon fa-solid fa-bolt" id="xpIcon"></i>
+            </div>
+
+            <div class="xp-input-area">
+                <input type="number" id="xpInput" placeholder="ENTER XP AMOUNT" min="1" value="10">
+                <button id="addXpBtn">ADD XP</button>
+            </div>
+        </section>
+
+        <div class="tabs">
+            <button class="tab-button active" data-tab="latestImagesTab">LATEST IMAGES</button>
+            <button class="tab-button" data-tab="collectionTab">COLLECTION</button>
+            <button class="tab-button" data-tab="favoritesTab">FAVORITES</button>
+            <button class="tab-button" id="toggleCharacterListBtn">EDIT CHARACTER LIST</button>
+        </div>
+
+        <section class="tab-content hidden" id="characterListPanel">
+            <h2>CHARACTER DATABASE</h2>
+            <p>Format: Name ID (e.g., John Doe 25). ID is the number of available galleries (1-ID, each gallery has 16 images).</p>
+            <textarea id="characterListInput" placeholder="John Doe 25&#10;Jane Smith 15&#10;..."></textarea>
+            <button id="updateCharacterListBtn">UPDATE LIST & DISTRIBUTE LEVELS</button>
+        </section>
+
+        <section class="tab-content active-tab" id="latestImagesTab">
+            <h2>LATEST RANDOMLY ACQUIRED IMAGES</h2>
+            <div class="image-grid" id="latestImagesGrid">
+                </div>
+        </section>
+
+        <section class="tab-content hidden" id="collectionTab">
+            <h2>FULL CHARACTER COLLECTION</h2>
+            <div class="collection-controls">
+                <input type="text" id="characterSearchInput" placeholder="Search by Character Name..." style="width: 100%; padding: 10px; margin-bottom: 15px; background-color: #2a2a2a; color: var(--text-light); border: 1px solid var(--primary-color); border-radius: var(--border-radius-small);">
+                
+                <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 20px; flex-wrap: wrap;">
+                    <label style="font-weight: 600;">SORT BY:</label>
+                    <select id="collectionSortBy" style="padding: 10px; background-color: #2a2a2a; color: var(--text-light); border: 1px solid #444; border-radius: var(--border-radius-small);">
+                        <option value="name">Name</option>
+                        <option value="level">Unlock Level</option>
+                        <option value="availableImages">Available Images</option>
+                    </select>
+                    <button id="collectionSortDirection" style="padding: 10px 15px; background-color: var(--accent-color); color: var(--bg-dark-deep); border: none; border-radius: var(--border-radius-small); cursor: pointer;"><i class="fa-solid fa-arrow-up-a-z"></i> Ascending</button>
+                </div>
+            </div>
+            
+            <div class="image-grid collection-grid" id="characterProfilesGrid">
+                </div>
+        </section>
+
+        <section class="tab-content hidden" id="favoritesTab">
+            <h2>FAVORITE IMAGES (MAX 100 RANDOM)</h2>
+            <div class="image-grid" id="favoritesGrid">
+                </div>
+        </section>
+        
+    </main>
+    
+    <div class="modal hidden" id="imageModal">
+        <div class="modal-content" id="modalContent">
+            <span class="close-button">&times;</span>
+            
+            <div class="modal-view default-view active">
+                <div class="modal-gallery">
+                    <img id="modalImage" src="" alt="Large Image">
+                    <button class="prev-btn" id="modalPrev"><i class="fa-solid fa-chevron-left"></i></button>
+                    <button class="next-btn" id="modalNext"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+                <div class="modal-actions">
+                    <button id="modalToggleFavorite"><i class="fa-solid fa-heart"></i> FAVORITE</button>
+                </div>
+            </div>
+
+            <div class="modal-view character-gallery-view hidden">
+                <h2 id="galleryCharacterName"></h2>
+                <div class="gallery-progress">
+                    ACQUIRED / REMAINING: <span id="galleryProgressText">0/0</span>
+                </div>
+                
+                <div class="gallery-actions">
+                    <button id="startMultiDeleteBtn">START SELECTION MODE</button>
+                    <button id="confirmMultiDeleteBtn" class="hidden">CONFIRM DELETE (0)</button>
+                    <button id="cancelMultiDeleteBtn" class="hidden" style="background-color:#444; color: var(--text-light);">CANCEL</button>
+                </div>
+
+                <div class="image-grid full-gallery-grid" id="fullCharacterGallery">
+                    </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Játék Állapot (Game State) ---
+        let gameState = {
+            level: 1,
+            currentXP: 0,
+            xpNeededForNextLevel: 3, 
+            unlockedCharacters: [],   
+            masterCharacterList: [],  
+            collectedImages: new Set(), 
+            favoriteImages: new Set(),  
+            deletedImages: new Set(),   
+            latestRandomImages: [],     
+            currentModalCharacter: null, 
+            currentModalImageIndex: 0   
+        };
+        
+        // NEW: Multi-Delete State
+        let isGallerySelectionMode = false;
+        
+        // NEW: Collection Sort/Filter State
+        let collectionSort = {
+            by: 'name', // 'name', 'level', 'availableImages'
+            direction: 'asc' // 'asc', 'desc'
+        };
+        let collectionSearchTerm = '';
+
+        // --- DOM Elemek Gyûjteménye (DOM Elements Collection) ---
+        const DOM = {
+            level: document.getElementById('currentLevel'),
+            xp: document.getElementById('currentXP'),
+            xpNext: document.getElementById('xpToNextLevel'),
+            xpInput: document.getElementById('xpInput'),
+            addXpBtn: document.getElementById('addXpBtn'),
+            progressBar: document.getElementById('progressBar'),
+            xpIcon: document.getElementById('xpIcon'),
+            xpPercentage: document.getElementById('xpPercentage'),
+            nextUnlockContainer: document.getElementById('nextUnlockContainer'),
+            characterListPanel: document.getElementById('characterListPanel'),
+            characterListInput: document.getElementById('characterListInput'),
+            latestImagesGrid: document.getElementById('latestImagesGrid'),
+            characterProfilesGrid: document.getElementById('characterProfilesGrid'),
+            favoritesGrid: document.getElementById('favoritesGrid'),
+            imageModal: document.getElementById('imageModal'),
+            modalImage: document.getElementById('modalImage'),
+            modalPrev: document.getElementById('modalPrev'),
+            modalNext: document.getElementById('modalNext'),
+            modalToggleFavorite: document.getElementById('modalToggleFavorite'),
+            modalContent: document.getElementById('modalContent'),
+            fullCharacterGallery: document.getElementById('fullCharacterGallery'),
+            galleryCharacterName: document.getElementById('galleryCharacterName'),
+            galleryProgressText: document.getElementById('galleryProgressText'),
+            tabs: document.querySelectorAll('.tab-button'),
+            // Multi-Delete DOM
+            startMultiDeleteBtn: document.getElementById('startMultiDeleteBtn'),
+            confirmMultiDeleteBtn: document.getElementById('confirmMultiDeleteBtn'),
+            cancelMultiDeleteBtn: document.getElementById('cancelMultiDeleteBtn'),
+            // NEW: Collection Sort/Filter DOM
+            characterSearchInput: document.getElementById('characterSearchInput'),
+            collectionSortBy: document.getElementById('collectionSortBy'),
+            collectionSortDirection: document.getElementById('collectionSortDirection')
+        };
+
+        // --- Segéd Fuggvenyek (Helper Functions) ---
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // --- XP Logika (XP Logic) ---
+        function calculateTotalXP(level) {
+            if (level <= 1) return 0;
+            const L_minus_1 = level - 1;
+            return (L_minus_1 * L_minus_1) + (L_minus_1 * L_minus_1) + L_minus_1;
+        }
+
+        function calculateXPToNextLevel(level) {
+            return calculateTotalXP(level + 1) - calculateTotalXP(level);
+        }
+
+        function addXP(xpAmount) {
+            if (xpAmount <= 0) return;
+
+            gameState.currentXP += xpAmount;
+            
+            animateXPGain();
+            
+            let levelUpOccurred = false;
+            let totalXpForCurrentLevel = calculateTotalXP(gameState.level);
+            let xpNeeded = calculateXPToNextLevel(gameState.level);
+            
+            while (gameState.currentXP >= totalXpForCurrentLevel + xpNeeded) {
+                gameState.level++;
+                levelUpOccurred = true;
+                totalXpForCurrentLevel = calculateTotalXP(gameState.level);
+                xpNeeded = calculateXPToNextLevel(gameState.level);
+            }
+            
+            gameState.xpNeededForNextLevel = xpNeeded;
+
+            if (levelUpOccurred) {
+                checkUnlocks();
+            }
+            
+            updateXPBar();
+            renderNextUnlockPreview();
+            renderCharacterProfiles(); // Update to show new unlocks
+            generateLatestImages(true); 
+            saveGame();
+        }
+
+        function updateXPBar() {
+            const totalXpForCurrentLevel = calculateTotalXP(gameState.level);
+            const xpNeeded = gameState.xpNeededForNextLevel;
+            const xpGainedThisLevel = gameState.currentXP - totalXpForCurrentLevel;
+            
+            const percentage = Math.min(100, (xpGainedThisLevel / xpNeeded) * 100);
+            const iconPosition = Math.min(100, percentage);
+            
+            DOM.level.textContent = `Level ${gameState.level}`;
+            DOM.xp.textContent = `XP: ${gameState.currentXP}`;
+            DOM.xpNext.textContent = `Next: ${totalXpForCurrentLevel + xpNeeded}`;
+            
+            DOM.progressBar.style.setProperty('--progress-width', `${percentage}%`);
+            DOM.xpIcon.style.setProperty('--icon-position', `${iconPosition}%`);
+            DOM.xpPercentage.textContent = `${Math.floor(percentage)}%`;
+        }
+
+        function animateXPGain() {
+            DOM.xpIcon.classList.add('xp-pulse');
+            setTimeout(() => {
+                DOM.xpIcon.classList.remove('xp-pulse');
+            }, 500);
+        }
+
+
+        // --- Karakter Logika (Character Logic) ---
+        function updateCharacterList() {
+            const rawText = DOM.characterListInput.value.trim();
+            if (!rawText) return;
+
+            const newMasterList = [];
+            const lines = rawText.split('\n');
+            
+            for (const line of lines) {
+                const parts = line.trim().split(/\s+/);
+                if (parts.length >= 2) {
+                    const id = parseInt(parts.pop());
+                    const name = parts.join(' ');
+                    if (!isNaN(id) && name && id > 0) {
+                        newMasterList.push({ name, id, unlockedLevel: 0 }); 
+                    }
+                }
+            }
+            
+            if (newMasterList.length === 0) {
+                alert("No valid characters found. Format: Name ID (e.g., John Doe 25)");
+                return;
+            }
+
+            const MIN_LEVEL = 15;
+            const MAX_LEVEL = 1000;
+            const range = MAX_LEVEL - MIN_LEVEL + 1;
+            const charCount = newMasterList.length;
+            const step = range / charCount;
+            
+            const targetLevels = [];
+
+            for (let i = 0; i < charCount; i++) {
+                const level = Math.round(MIN_LEVEL + (i * step));
+                targetLevels.push(Math.max(MIN_LEVEL, Math.min(MAX_LEVEL, level)));
+            }
+
+            shuffleArray(targetLevels); 
+
+            for (let i = 0; i < charCount; i++) {
+                newMasterList[i].unlockedLevel = targetLevels[i];
+            }
+
+            // Merge with existing unlocked characters to preserve their status
+            const uniqueChars = new Map();
+            gameState.unlockedCharacters.forEach(c => uniqueChars.set(c.name, c));
+            
+            // Add new/update master list characters
+            newMasterList.forEach(c => {
+                if (!uniqueChars.has(c.name)) {
+                    uniqueChars.set(c.name, c);
+                } else if (!gameState.unlockedCharacters.some(u => u.name === c.name)) {
+                    // Update only non-unlocked characters (if they were in the master list before)
+                    uniqueChars.set(c.name, c);
+                }
+            });
+            
+            // Re-filter master list (characters not yet unlocked)
+            gameState.masterCharacterList = Array.from(uniqueChars.values()).filter(
+                char => !gameState.unlockedCharacters.some(u => u.name === char.name) 
+                        && char.unlockedLevel > gameState.level 
+            );
+
+            checkUnlocks();
+            renderNextUnlockPreview();
+            renderCharacterProfiles(); // Update the main collection list
+            alert(`Character list updated and ${charCount} characters distributed randomly between levels ${MIN_LEVEL} and ${MAX_LEVEL}.`);
+            saveGame();
+        }
+
+        function checkUnlocks() {
+            const newUnlocks = gameState.masterCharacterList.filter(char => char.unlockedLevel <= gameState.level);
+            
+            if (newUnlocks.length > 0) {
+                gameState.unlockedCharacters.push(...newUnlocks);
+                
+                gameState.masterCharacterList = gameState.masterCharacterList.filter(
+                    char => char.unlockedLevel > gameState.level 
+                );
+                
+                console.log(`NEW UNLOCKS at Level ${gameState.level}:`, newUnlocks.map(c => c.name));
+            }
+        }
+
+        function renderNextUnlockPreview() {
+            DOM.nextUnlockContainer.innerHTML = '';
+            
+            const nextLevel = gameState.level + 1;
+            // Get characters that unlock at the next level or earlier but haven't been unlocked yet
+            const nextUnlocks = gameState.masterCharacterList.filter(char => char.unlockedLevel > gameState.level).sort((a,b) => a.unlockedLevel - b.unlockedLevel);
+            
+            if (nextUnlocks.length === 0) {
+                DOM.nextUnlockContainer.innerHTML = '<span style="color:var(--text-muted)">NO CHARACTERS</span>';
+                return;
+            }
+            
+            const targetLevel = nextUnlocks[0].unlockedLevel;
+            const currentLevelUnlocks = nextUnlocks.filter(char => char.unlockedLevel === targetLevel);
+
+            currentLevelUnlocks.slice(0, 3).forEach(char => {
+                const charName = char.name.toLowerCase().replace(/\s/g, '_');
+                const firstLetter = charName.charAt(0);
+                const imageUrl = `https://www.mypornstarbook.net/pornstars/${firstLetter}/${charName}/face.jpg`;
+                
+                const img = document.createElement('img');
+                img.src = imageUrl;
+                img.onerror = () => img.src = `https://via.placeholder.com/50/444444/AAAAAA?text=${char.name.charAt(0)}`; 
+                img.alt = `${char.name} profile`;
+                img.title = `${char.name} (Lvl ${targetLevel})`;
+                DOM.nextUnlockContainer.appendChild(img);
+            });
+            
+            if (currentLevelUnlocks.length > 3) {
+                DOM.nextUnlockContainer.innerHTML += `<span style="color:var(--text-muted)"> +${currentLevelUnlocks.length - 3}</span>`;
+            } else if (currentLevelUnlocks.length > 0) {
+                 DOM.nextUnlockContainer.innerHTML += `<span style="color:var(--text-muted); margin-left:10px;">@ Lvl ${targetLevel}</span>`;
+            }
+        }
+
+
+        // --- Képgenerálás és Galéria (Image Generation and Gallery) ---
+        function generateAllImageLinks(character) {
+            const links = [];
+            const charName = character.name.toLowerCase().replace(/\s/g, '_');
+            const firstLetter = charName.charAt(0);
+
+            for (let i = 1; i <= character.id; i++) {
+                const galleryStr = String(i).padStart(2, '0');
+                for (let j = 1; j <= 16; j++) {
+                    const imageStr = String(j).padStart(2, '0');
+                    links.push(`https://www.mypornstarbook.net/pornstars/${firstLetter}/${charName}/gallery${galleryStr}/images/${imageStr}.jpg`);
+                }
+            }
+            return links;
+        }
+
+        function generateRandomImageLink(character) {
+            const allLinks = generateAllImageLinks(character);
+            
+            // Filter out deleted links
+            const availableLinks = allLinks.filter(link => !gameState.deletedImages.has(link));
+
+            if (availableLinks.length === 0) {
+                // If all images are deleted, return a placeholder to signal this
+                return getPlaceholderUrl('DELETED');
+            }
+            
+            const randomIndex = Math.floor(Math.random() * availableLinks.length);
+            return availableLinks[randomIndex];
+        }
+        
+        function getPlaceholderUrl(url) {
+             const parts = url.split('/');
+             const namePartIndex = parts.indexOf('stars') + 2;
+             const namePart = parts[namePartIndex] || 'Char';
+             const initial = namePart.charAt(0).toUpperCase();
+             return `https://via.placeholder.com/140/444444/AAAAAA?text=${initial}`;
+        }
+
+
+        function generateLatestImages(isXpGain = false) {
+            DOM.latestImagesGrid.innerHTML = '';
+            gameState.latestRandomImages = [];
+
+            const unlocked = gameState.unlockedCharacters;
+            if (unlocked.length === 0) {
+                DOM.latestImagesGrid.innerHTML = '<p>No characters unlocked yet! Add XP to level up.</p>';
+                return;
+            }
+
+            for (let i = 0; i < 10; i++) {
+                const charIndex = Math.floor(Math.random() * unlocked.length);
+                const character = unlocked[charIndex];
+                
+                const imageUrl = generateRandomImageLink(character);
+
+                // Skip if the generated image is a placeholder for a fully deleted character
+                if (imageUrl.includes('placeholder') && imageUrl.includes('DELETED')) continue;
+
+                const isNew = !gameState.collectedImages.has(imageUrl);
+
+                gameState.latestRandomImages.push(imageUrl);
+
+                if (isNew && isXpGain && !gameState.deletedImages.has(imageUrl)) {
+                    gameState.collectedImages.add(imageUrl);
+                }
+                
+                const item = createImageThumbnail(imageUrl, isNew && isXpGain, character.name);
+                item.onclick = () => openModal(imageUrl, 'latest');
+                DOM.latestImagesGrid.appendChild(item);
+            }
+            
+            renderCharacterProfiles();
+            renderFavorites();
+        }
+
+        // --- NEW: Data gathering function for sorting/filtering ---
+        function getCharacterDataForCollection() {
+            const allCharsMap = new Map();
+            gameState.masterCharacterList.forEach(char => allCharsMap.set(char.name, char));
+            gameState.unlockedCharacters.forEach(char => allCharsMap.set(char.name, char));
+            let allCharacters = Array.from(allCharsMap.values());
+            
+            // Calculate display data and metrics for each character
+            return allCharacters.map(char => {
+                const isUnlocked = gameState.unlockedCharacters.some(u => u.name === char.name);
+                let collectedCount = 0;
+                let totalAvailable = 0;
+                
+                if (isUnlocked) {
+                    const allLinks = generateAllImageLinks(char);
+                    for (const link of allLinks) {
+                        if (!gameState.deletedImages.has(link)) {
+                            totalAvailable++;
+                            if (gameState.collectedImages.has(link)) {
+                                collectedCount++;
+                            }
+                        }
+                    }
+                }
+                
+                return {
+                    ...char,
+                    isUnlocked,
+                    collectedCount,
+                    totalAvailable,
+                    // Use unlockLevel directly for sorting
+                    unlockValue: isUnlocked ? 0 : char.unlockedLevel // 0 for unlocked characters so they sort before locked ones
+                };
+            });
+        }
+
+
+        // --- ÚJ: Minden karakter megjelenítése név szerint rendezve (PLUSZ SZÛRÉS/RENDEZÉS) ---
+        function renderCharacterProfiles() {
+            // 1. Get ALL data
+            let allCharactersData = getCharacterDataForCollection();
+            
+            // 2. Filter by Search Term
+            const term = collectionSearchTerm.toLowerCase();
+            if (term) {
+                allCharactersData = allCharactersData.filter(char => 
+                    char.name.toLowerCase().includes(term)
+                );
+            }
+            
+            // 3. Sort Logic
+            allCharactersData.sort((a, b) => {
+                let compareValue = 0;
+                
+                if (collectionSort.by === 'name') {
+                    compareValue = a.name.localeCompare(b.name);
+                } else if (collectionSort.by === 'level') {
+                    // Sort by calculated unlockValue (0 for unlocked, actual level for locked)
+                    compareValue = a.unlockValue - b.unlockValue;
+                } else if (collectionSort.by === 'availableImages') {
+                    // Sort by total available images (higher is generally better)
+                    compareValue = (a.totalAvailable - b.totalAvailable); 
+                }
+
+                // Apply direction (if desc, flip the value)
+                if (collectionSort.direction === 'desc') {
+                    compareValue *= -1;
+                }
+                
+                // Secondary sort by name (for stable sorting)
+                if (compareValue === 0) {
+                    compareValue = a.name.localeCompare(b.name);
+                }
+                
+                return compareValue;
+            });
+
+            // 4. Render UI
+            DOM.characterProfilesGrid.innerHTML = '';
+            if (allCharactersData.length === 0) {
+                DOM.characterProfilesGrid.innerHTML = '<p>No characters found matching the current filter or available in the list.</p>';
+                return;
+            }
+            
+            allCharactersData.forEach(char => {
+                const isUnlocked = char.isUnlocked;
+
+                const charName = char.name.toLowerCase().replace(/\s/g, '_');
+                const firstLetter = charName.charAt(0);
+                
+                let profileUrl, displayText, itemClass, clickHandler;
+                
+                if (isUnlocked) {
+                    // FELOLDOTT KARAKTER LOGIKA
+                    profileUrl = `https://www.mypornstarbook.net/pornstars/${firstLetter}/${charName}/face.jpg`;
+                    displayText = `<span class="progress-text">${char.collectedCount}/${char.totalAvailable} COLLECTED</span>`;
+                    itemClass = 'collection-item';
+                    clickHandler = () => openCharacterGalleryModal(char);
+
+                } else {
+                    // LEZÁRT/FELOLDATLAN KARAKTER LOGIKA
+                    profileUrl = `https://www.mypornstarbook.net/pornstars/${firstLetter}/${charName}/face.jpg`; 
+                    
+                    // FRISSÍTETT LOGIKA: Megjeleníti az összes kép számát
+                    const totalImages = char.id * 16; 
+                    displayText = `
+                        <span class="progress-text" style="color:#ff33cc;">UNLOCK LVL ${char.unlockedLevel}</span>
+                        <span style="font-size:0.8em; color:var(--text-muted); display:block; margin-top:3px;">(${totalImages} TOTAL IMAGES)</span>
+                    `;
+                    // FRISSÍTÉS VÉGE
+                    
+                    itemClass = 'collection-item locked-item';
+                    
+                    // Megtekintés engedélyezése a lezártaknak
+                    clickHandler = () => openCharacterGalleryModal(char);
+                }
+                
+                const item = document.createElement('div');
+                item.className = `image-item ${itemClass}`;
+                item.innerHTML = `
+                    <img src="${profileUrl}" onerror="this.src='https://via.placeholder.com/100/444444/AAAAAA?text=${char.name.charAt(0)}'" alt="${char.name} profile" class="profile-img">
+                    <strong>${char.name.toUpperCase()}</strong>
+                    ${displayText}
+                `;
+                item.onclick = clickHandler;
+                DOM.characterProfilesGrid.appendChild(item);
+            });
+        }
+        // --- VÉGE: renderCharacterProfiles ---
+
+
+        function renderFavorites() {
+            DOM.favoritesGrid.innerHTML = '';
+            
+            // Filter favorites to exclude deleted images
+            const favoriteArray = Array.from(gameState.favoriteImages).filter(url => !gameState.deletedImages.has(url));
+            
+            if (favoriteArray.length === 0) {
+                DOM.favoritesGrid.innerHTML = '<p>Mark images as favorite to see them here.</p>';
+                return;
+            }
+            
+            const shuffledFavorites = favoriteArray.sort(() => 0.5 - Math.random());
+            const favoritesToShow = shuffledFavorites.slice(0, 100);
+
+            favoritesToShow.forEach(url => {
+                const item = createImageThumbnail(url, false, 'Favorite Image');
+                item.onclick = () => openModal(url, 'favorites');
+                DOM.favoritesGrid.appendChild(item);
+            });
+        }
+
+        function createImageThumbnail(url, isNew, name) {
+            const item = document.createElement('div');
+            item.className = 'image-item';
+            item.dataset.url = url;
+            item.dataset.name = name;
+            
+            let html = `<img src="${url}" onerror="this.src='${getPlaceholderUrl(url)}'; this.style.filter='none';" alt="${name}">`;
+            if (isNew) {
+                html += `<span class="new-tag">NEW</span>`;
+            }
+            item.innerHTML = html;
+            return item;
+        }
+
+
+        // --- Modál és Lapozás (Modal and Paging) ---
+        function openModal(initialUrl, source) {
+            document.querySelector('.character-gallery-view').classList.add('hidden');
+            document.querySelector('.default-view').classList.remove('hidden');
+
+            let imageList = [];
+            if (source === 'latest') {
+                // Filter out deleted images from the list of latest images
+                imageList = gameState.latestRandomImages.filter(url => !gameState.deletedImages.has(url));
+            } else if (source === 'favorites') {
+                imageList = Array.from(gameState.favoriteImages).filter(url => !gameState.deletedImages.has(url));
+            }
+            
+            gameState.currentModalCharacter = null;
+            gameState.currentModalImageIndex = imageList.indexOf(initialUrl);
+            
+            if(gameState.currentModalImageIndex === -1 && imageList.length > 0) {
+                gameState.currentModalImageIndex = 0; 
+                if (!imageList.includes(initialUrl)) {
+                    imageList = [initialUrl, ...imageList]; 
+                }
+            } else if (imageList.length === 0) {
+                 // Handle case where all are deleted/no images left
+                 alert("No images available in this category.");
+                 return;
+            }
+
+            updateModalImage(imageList);
+
+            DOM.imageModal.classList.remove('hidden');
+            DOM.imageModal.dataset.source = source;
+        }
+
+        function openCharacterGalleryModal(character) {
+            document.querySelector('.default-view').classList.add('hidden');
+            document.querySelector('.character-gallery-view').classList.remove('hidden');
+            
+            gameState.currentModalCharacter = character;
+            DOM.galleryCharacterName.textContent = `FULL GALLERY: ${character.name.toUpperCase()}`;
+            DOM.fullCharacterGallery.innerHTML = '';
+            
+            // NEW: Reset and hide multi-delete buttons on open
+            isGallerySelectionMode = false;
+            updateGalleryActionsUI();
+
+            // 1. Generate ALL possible links
+            const allLinks = generateAllImageLinks(character);
+            
+            let collectedCount = 0;
+            let totalAvailable = 0;
+            
+            gameState.latestRandomImages = []; // Used for single image modal paging (only ACQUIRED/NON-DELETED)
+
+            // --- Sorting Logic (Beszerzett képek elõre) ---
+            const acquiredImages = [];
+            const unacquiredImages = []; // Not collected, not deleted
+            const deletedImages = [];    // Locked/Deleted
+
+            allLinks.forEach(uniqueLink => {
+                const isCollected = gameState.collectedImages.has(uniqueLink);
+                const isDeleted = gameState.deletedImages.has(uniqueLink);
+
+                if (isDeleted) {
+                    deletedImages.push(uniqueLink);
+                } else if (isCollected) {
+                    acquiredImages.push(uniqueLink);
+                } else {
+                    unacquiredImages.push(uniqueLink);
+                }
+            });
+
+            // Combine in desired order: ACQUIRED, UNACQUIRED, DELETED
+            const sortedLinks = acquiredImages.concat(unacquiredImages, deletedImages);
+            // ---------------------------
+
+            // 2. Iterate and render based on the SORTED list
+            sortedLinks.forEach(uniqueLink => {
+                const isCollected = gameState.collectedImages.has(uniqueLink);
+                const isDeleted = gameState.deletedImages.has(uniqueLink);
+
+                const item = document.createElement('div');
+                item.dataset.url = uniqueLink;
+
+                let className;
+                let html = '';
+                const placeholder = getPlaceholderUrl(uniqueLink);
+                
+                if (isDeleted) {
+                    className = 'deleted-item';
+                    html += `<img src="${placeholder}" alt="${character.name} image">`;
+                    // Lock icon is used for UNLOCK in both modes
+                    html += `<span class="lock-icon" data-url="${uniqueLink}" data-state="locked"><i class="fa-solid fa-lock"></i></span>`; 
+                    
+                } else if (isCollected) {
+                    className = 'acquired-active';
+                    collectedCount++; // Tally counts for collected/available
+                    totalAvailable++;
+                    gameState.latestRandomImages.push(uniqueLink); // Add to list for modal paging
+                    html += `<img src="${uniqueLink}" onerror="this.src='${placeholder}';" alt="${character.name} image">`;
+                    // No lock icon for ACQUIRED images in the grid
+                    
+                } else {
+                    className = 'unacquired-active';
+                    totalAvailable++; // Tally counts for available
+                    html += `<img src="${uniqueLink}" onerror="this.src='${placeholder}'; this.style.filter='grayscale(100%) brightness(50%) blur(1px)';" alt="${character.name} image">`;
+                    // Lock icon is used for LOCK in both modes
+                    html += `<span class="lock-icon" data-url="${uniqueLink}" data-state="unlocked"><i class="fa-solid fa-lock"></i></span>`; 
+                }
+
+                item.className = `gallery-item ${className}`;
+                item.innerHTML = html;
+                
+                // Set click handlers for viewing (only for acquired images)
+                if (isCollected) {
+                    item.onclick = () => openFullImageModal(uniqueLink);
+                } else {
+                    // Clicks on unacquired/deleted items will be handled by delegation
+                    item.onclick = (e) => handleGalleryItemClick(e);
+                }
+
+
+                DOM.fullCharacterGallery.appendChild(item);
+            });
+            
+            DOM.galleryProgressText.textContent = `${collectedCount}/${totalAvailable}`;
+            
+            DOM.imageModal.classList.remove('hidden');
+            DOM.imageModal.dataset.source = 'fullGallery';
+            
+            // Attach lock icon handlers *only in normal mode*
+            if (!isGallerySelectionMode) {
+                document.querySelectorAll('.lock-icon').forEach(icon => {
+                    icon.removeEventListener('click', handleGalleryItemClick); // Remove delegate if accidentally added
+                    icon.addEventListener('click', toggleLockStatus);
+                });
+            } else {
+                 // In selection mode, the item click handles selection, not the icon
+                 document.querySelectorAll('.lock-icon').forEach(icon => {
+                    icon.removeEventListener('click', toggleLockStatus);
+                });
+            }
+        }
+        
+        // NEW: Handles click on a gallery item (unacquired/deleted)
+        function handleGalleryItemClick(e) {
+            e.stopPropagation();
+            const item = e.currentTarget;
+            
+            if (isGallerySelectionMode) {
+                // In selection mode, toggle the selection
+                item.classList.toggle('selected');
+                updateGalleryActionsUI();
+            } else if (item.classList.contains('unacquired-active') || item.classList.contains('deleted-item')) {
+                 // In normal mode, clicking the item itself does nothing
+                 return;
+            }
+        }
+
+        // NEW: Toggle Lock/Delete Status (Immediate action, used in normal mode)
+        function toggleLockStatus(e) {
+            e.stopPropagation(); 
+            const icon = e.currentTarget;
+            const url = icon.dataset.url;
+            const state = icon.dataset.state;
+            const currentCharacter = gameState.currentModalCharacter;
+            
+            if (isGallerySelectionMode) return; // Ignore in selection mode
+
+            if (state === 'locked') {
+                // UNLOCK (Restore/Undelete)
+                gameState.deletedImages.delete(url);
+                // No need for confirm, since they are restoring it
+            } else {
+                // LOCK (Delete)
+                if (!confirm("Are you sure you want to permanently delete this image link? It will no longer appear in random draws.")) {
+                    return;
+                }
+                gameState.deletedImages.add(url);
+                gameState.collectedImages.delete(url); // Also remove from collected
+                gameState.favoriteImages.delete(url);  // Also remove from favorites
+            }
+            
+            // Re-render the gallery to update visual state, counts, and click handlers
+            openCharacterGalleryModal(currentCharacter);
+            renderCharacterProfiles(); // Update main collection tab count
+            generateLatestImages(false); // Update latest images if needed
+            saveGame();
+        }
+        
+        // NEW: Multi-Delete UI/Mode Handlers
+        function updateGalleryActionsUI() {
+            const selectedCount = DOM.fullCharacterGallery.querySelectorAll('.gallery-item.selected').length;
+            
+            if (isGallerySelectionMode) {
+                DOM.startMultiDeleteBtn.classList.add('hidden');
+                DOM.confirmMultiDeleteBtn.classList.remove('hidden');
+                DOM.cancelMultiDeleteBtn.classList.remove('hidden');
+                
+                DOM.confirmMultiDeleteBtn.textContent = `CONFIRM DELETE (${selectedCount})`;
+                DOM.confirmMultiDeleteBtn.disabled = selectedCount === 0;
+            } else {
+                DOM.startMultiDeleteBtn.classList.remove('hidden');
+                DOM.confirmMultiDeleteBtn.classList.add('hidden');
+                DOM.cancelMultiDeleteBtn.classList.add('hidden');
+                
+                // Clear all selections just in case
+                DOM.fullCharacterGallery.querySelectorAll('.gallery-item.selected').forEach(item => {
+                    item.classList.remove('selected');
+                });
+            }
+        }
+        
+        function startSelectionMode() {
+            isGallerySelectionMode = true;
+            updateGalleryActionsUI();
+        }
+        
+        function cancelSelectionMode() {
+            isGallerySelectionMode = false;
+            updateGalleryActionsUI(); // This resets the selections
+        }
+
+        function confirmMultiDelete() {
+            const selectedItems = DOM.fullCharacterGallery.querySelectorAll('.gallery-item.selected');
+            if (selectedItems.length === 0) return;
+            
+            if (!confirm(`Are you sure you want to permanently delete/lock ${selectedItems.length} images? They will no longer appear in random draws.`)) {
+                return;
+            }
+            
+            const currentCharacter = gameState.currentModalCharacter;
+            
+            selectedItems.forEach(item => {
+                const url = item.dataset.url;
+                
+                // The selection process handles both unacquired (lock) and deleted (unlock)
+                if (item.classList.contains('deleted-item')) {
+                    // Item is currently deleted, so selected means UNLOCK
+                    gameState.deletedImages.delete(url);
+                } else {
+                    // Item is currently unacquired, so selected means LOCK/DELETE
+                    gameState.deletedImages.add(url);
+                    gameState.collectedImages.delete(url);
+                    gameState.favoriteImages.delete(url);
+                }
+            });
+
+            // Exit mode and re-render everything
+            isGallerySelectionMode = false;
+            openCharacterGalleryModal(currentCharacter);
+            renderCharacterProfiles(); 
+            generateLatestImages(false); 
+            saveGame();
+        }
+
+
+        function openFullImageModal(url) {
+            document.querySelector('.character-gallery-view').classList.add('hidden');
+            document.querySelector('.default-view').classList.remove('hidden');
+            
+            gameState.currentModalImageIndex = gameState.latestRandomImages.indexOf(url);
+            updateModalImage(gameState.latestRandomImages.filter(u => gameState.collectedImages.has(u) && !gameState.deletedImages.has(u)));
+        }
+
+        function updateModalImage(imageList) {
+            if (imageList.length === 0) {
+                 DOM.modalImage.src = 'https://via.placeholder.com/600/111111/ff004c?text=NO+IMAGES';
+                 DOM.modalImage.alt = "No images available";
+                 DOM.modalToggleFavorite.classList.remove('favorite-active');
+                 DOM.modalToggleFavorite.disabled = true;
+                 return;
+            }
+
+            const currentUrl = imageList[gameState.currentModalImageIndex];
+            const placeholderUrl = getPlaceholderUrl(currentUrl);
+
+            DOM.modalImage.src = currentUrl;
+            DOM.modalImage.onerror = () => DOM.modalImage.src = placeholderUrl;
+            DOM.modalImage.alt = `Image ${gameState.currentModalImageIndex + 1}`;
+            
+            const isFavorited = gameState.favoriteImages.has(currentUrl);
+            DOM.modalToggleFavorite.classList.toggle('favorite-active', isFavorited);
+            DOM.modalToggleFavorite.innerHTML = isFavorited ? '<i class="fa-solid fa-heart"></i> FAVORITE' : '<i class="fa-solid fa-heart"></i> FAVORITE';
+            DOM.modalToggleFavorite.disabled = false;
+        }
+
+        function changeModalImage(direction) {
+            const source = DOM.imageModal.dataset.source;
+            let imageList = [];
+            
+            if (source === 'latest') {
+                imageList = gameState.latestRandomImages.filter(url => !gameState.deletedImages.has(url));
+            } else if (source === 'favorites') {
+                imageList = Array.from(gameState.favoriteImages).filter(url => !gameState.deletedImages.has(url));
+            } else if (source === 'fullGallery') {
+                // Only page through ACQUIRED and NON-DELETED images in the full gallery list
+                imageList = gameState.latestRandomImages.filter(url => gameState.collectedImages.has(url) && !gameState.deletedImages.has(url));
+            } else {
+                return;
+            }
+            
+            if (imageList.length === 0) return;
+
+            let newIndex = gameState.currentModalImageIndex + direction;
+
+            if (newIndex < 0) {
+                newIndex = imageList.length - 1;
+            } else if (newIndex >= imageList.length) {
+                newIndex = 0;
+            }
+            
+            gameState.currentModalImageIndex = newIndex;
+            updateModalImage(imageList);
+        }
+
+
+        // --- Adatkezelés (Data Persistence) ---
+        function saveGame() {
+            try {
+                const stateToSave = {
+                    ...gameState,
+                    collectedImages: Array.from(gameState.collectedImages),
+                    favoriteImages: Array.from(gameState.favoriteImages),
+                    deletedImages: Array.from(gameState.deletedImages) 
+                };
+                localStorage.setItem('characterCollectorGame', JSON.stringify(stateToSave));
+                console.log('Game saved successfully!');
+            } catch (e) {
+                console.error("Error saving game state:", e);
+                alert('Error saving game state!');
+            }
+        }
+
+        function loadGame() {
+            try {
+                const savedState = localStorage.getItem('characterCollectorGame');
+                if (savedState) {
+                    const loadedState = JSON.parse(savedState);
+                    
+                    loadedState.collectedImages = new Set(loadedState.collectedImages);
+                    loadedState.favoriteImages = new Set(loadedState.favoriteImages);
+                    loadedState.deletedImages = new Set(loadedState.deletedImages || []); 
+                    
+                    gameState = { ...gameState, ...loadedState };
+                    
+                    const allChars = [...gameState.unlockedCharacters, ...gameState.masterCharacterList];
+                    const uniqueChars = new Map();
+                    allChars.forEach(c => {
+                        if(!uniqueChars.has(c.name)) {
+                            uniqueChars.set(c.name, c);
+                        }
+                    });
+                    
+                    const listContent = Array.from(uniqueChars.values())
+                        .map(c => `${c.name} ${c.id}`).join('\n');
+                    DOM.characterListInput.value = listContent;
+
+                    console.log('Game loaded successfully!');
+                } else {
+                    console.log('No saved game found, starting new game.');
+                }
+            } catch (e) {
+                console.error("Error loading game state:", e);
+                alert('Error loading game state!');
+            }
+        }
+
+        function resetGame() {
+            if (confirm('Are you sure you want to reset the entire game? This action cannot be undone.')) {
+                localStorage.removeItem('characterCollectorGame');
+                location.reload(); 
+            }
+        }
+        
+        // --- NEW: Sort/Filter Helper for UI ---
+        function updateSortDirectionButton() {
+            const button = DOM.collectionSortDirection;
+            const isAsc = collectionSort.direction === 'asc';
+            const sortBy = collectionSort.by;
+            
+            // Update button text and icon based on sort criteria and direction
+            let iconClass = 'fa-solid ';
+            let text = isAsc ? ' Ascending' : ' Descending';
+            
+            if (sortBy === 'name') {
+                iconClass += isAsc ? 'fa-arrow-up-a-z' : 'fa-arrow-down-z-a';
+            } else if (sortBy === 'level') {
+                iconClass += isAsc ? 'fa-arrow-up-1-9' : 'fa-arrow-down-9-1';
+                text = isAsc ? ' Low to High' : ' High to Low';
+            } else if (sortBy === 'availableImages') {
+                // Ascending for images means fewest available first
+                iconClass += isAsc ? 'fa-arrow-down-1-9' : 'fa-arrow-up-9-1';
+                text = isAsc ? ' Fewest to Most' : ' Most to Fewest';
+            }
+            
+            button.innerHTML = `<i class="${iconClass}"></i>${text}`;
+        }
+
+
+        // --- Eseménykezelõk (Event Handlers) ---
+        document.addEventListener('DOMContentLoaded', () => {
+            loadGame(); 
+            updateXPBar();
+            renderNextUnlockPreview();
+            generateLatestImages(); 
+            // Render profiles is called by generateLatestImages(), but we ensure the sort button UI is correct:
+            updateSortDirectionButton(); 
+            
+            // XP Button
+            DOM.addXpBtn.addEventListener('click', () => {
+                const xp = parseInt(DOM.xpInput.value);
+                if (xp > 0) {
+                    addXP(xp);
+                    DOM.xpInput.value = 10; 
+                } else {
+                    alert('Please enter a positive XP value.');
+                }
+            });
+            
+            // Save/Load/Reset
+            document.getElementById('saveDataBtn').addEventListener('click', saveGame);
+            document.getElementById('loadDataBtn').addEventListener('click', loadGame);
+            document.getElementById('resetDataBtn').addEventListener('click', resetGame);
+            
+            // Tabs
+            DOM.tabs.forEach(button => {
+                button.addEventListener('click', (e) => {
+                    DOM.tabs.forEach(btn => btn.classList.remove('active'));
+                    e.currentTarget.classList.add('active');
+                    
+                    document.querySelectorAll('.tab-content').forEach(content => {
+                        if (content.id === e.currentTarget.dataset.tab) {
+                            content.classList.remove('hidden');
+                        } else if (content.id !== 'characterListPanel') {
+                            content.classList.add('hidden');
+                        }
+                    });
+
+                    if (e.currentTarget.id !== 'toggleCharacterListBtn') {
+                        DOM.characterListPanel.classList.add('hidden');
+                    }
+                    
+                    // Re-render profiles when clicking the collection tab
+                    if (e.currentTarget.dataset.tab === 'collectionTab') {
+                        renderCharacterProfiles();
+                    }
+                });
+            });
+            
+            // Character List Toggle
+            document.getElementById('toggleCharacterListBtn').addEventListener('click', () => {
+                DOM.characterListPanel.classList.toggle('hidden');
+            });
+
+            // Character List Update Button
+            document.getElementById('updateCharacterListBtn').addEventListener('click', updateCharacterList);
+            
+            // --- NEW: Collection Sort/Filter Event Listeners ---
+            DOM.characterSearchInput.addEventListener('input', () => {
+                collectionSearchTerm = DOM.characterSearchInput.value.trim();
+                renderCharacterProfiles();
+            });
+
+            DOM.collectionSortBy.addEventListener('change', () => {
+                collectionSort.by = DOM.collectionSortBy.value;
+                updateSortDirectionButton();
+                renderCharacterProfiles();
+            });
+
+            DOM.collectionSortDirection.addEventListener('click', () => {
+                collectionSort.direction = collectionSort.direction === 'asc' ? 'desc' : 'asc';
+                updateSortDirectionButton();
+                renderCharacterProfiles();
+            });
+            // --- END NEW EVENT LISTENERS ---
+
+
+            // Modal Close
+            document.querySelector('.close-button').addEventListener('click', () => DOM.imageModal.classList.add('hidden'));
+            DOM.imageModal.addEventListener('click', (e) => {
+                if (e.target === DOM.imageModal) {
+                    DOM.imageModal.classList.add('hidden');
+                }
+            });
+
+            // Modal Paging
+            DOM.modalPrev.addEventListener('click', () => changeModalImage(-1));
+            DOM.modalNext.addEventListener('click', () => changeModalImage(1));
+            
+            // Modal Favorite Toggle
+            DOM.modalToggleFavorite.addEventListener('click', () => {
+                const isFullGallery = DOM.imageModal.dataset.source === 'fullGallery';
+                
+                const imageList = isFullGallery
+                    ? gameState.latestRandomImages.filter(u => gameState.collectedImages.has(u) && !gameState.deletedImages.has(u)) 
+                    : DOM.imageModal.dataset.source === 'favorites' 
+                        ? Array.from(gameState.favoriteImages).filter(u => !gameState.deletedImages.has(u))
+                        : gameState.latestRandomImages.filter(u => !gameState.deletedImages.has(u));
+
+                if (imageList.length === 0) {
+                    alert("No images available to favorite.");
+                    return;
+                }
+                
+                const currentUrl = imageList[gameState.currentModalImageIndex];
+
+                if (gameState.favoriteImages.has(currentUrl)) {
+                    gameState.favoriteImages.delete(currentUrl);
+                } else {
+                    gameState.favoriteImages.add(currentUrl);
+                }
+                
+                updateModalImage(imageList);
+                renderFavorites();
+                saveGame();
+            });
+            
+            // --- NEW: Multi-Delete Event Listeners ---
+            DOM.startMultiDeleteBtn.addEventListener('click', startSelectionMode);
+            DOM.cancelMultiDeleteBtn.addEventListener('click', cancelSelectionMode);
+            DOM.confirmMultiDeleteBtn.addEventListener('click', confirmMultiDelete);
+        });
+    </script>
+</body>
+</html>
